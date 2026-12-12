@@ -64,7 +64,7 @@
   var queues = {};
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function save(key, data) {
-    if (!ctx.db) return;
+    if (!ctx.db) { saveLocal(); return; }
     var col = ctx.db.collection("data/users/" + ctx.uid);
     var body = clone(data);
     var prev = queues[key] || Promise.resolve();
@@ -77,6 +77,45 @@
   function saveChat(i) {
     var msgs = state.chats[i].filter(function (m) { return m.r !== "e"; }).slice(-MAX_STORED);
     save("chat-" + (i + 1), { messages: msgs });
+  }
+
+  var LS_KEY = "botdesk-v1";
+  function saveLocal() {
+    if (state.storage === "loading") return;
+    try {
+      var chats = state.chats.map(function (c) {
+        return c.filter(function (m) { return m.r !== "e"; }).slice(-MAX_STORED);
+      });
+      localStorage.setItem(LS_KEY, JSON.stringify({ bots: state.bots, events: state.events, chats: chats }));
+      if (state.storage !== "local") { state.storage = "local"; renderNote(); }
+    } catch (e) {
+      state.storage = "memory"; renderNote();
+    }
+  }
+  function loadLocal() {
+    try {
+      localStorage.setItem(LS_KEY + "-test", "1");
+      localStorage.removeItem(LS_KEY + "-test");
+      var raw = localStorage.getItem(LS_KEY);
+      var d = raw ? JSON.parse(raw) : null;
+      if (d) {
+        if (Array.isArray(d.bots)) {
+          for (var i = 0; i < N; i++) {
+            var b = d.bots[i];
+            if (b && typeof b.name === "string") state.bots[i] = { name: b.name, instr: typeof b.instr === "string" ? b.instr : "" };
+          }
+        }
+        if (Array.isArray(d.events)) state.events = d.events;
+        if (Array.isArray(d.chats)) {
+          for (var j = 0; j < N; j++) {
+            if (Array.isArray(d.chats[j])) state.chats[j] = d.chats[j].concat(state.chats[j]);
+          }
+        }
+      }
+      state.storage = "local";
+    } catch (e) {
+      state.storage = "memory";
+    }
   }
 
   async function loadStorage() {
@@ -129,6 +168,7 @@
     var n = $("saveNote");
     n.className = "save-note";
     if (state.storage === "saved") n.textContent = "Chats are saved privately to your account.";
+    else if (state.storage === "local") n.textContent = "Chats are saved in this browser on this device.";
     else if (state.storage === "memory") { n.textContent = "Not saving. Chats disappear when you close this page."; n.className = "save-note warn"; }
     else if (state.storage === "error") { n.textContent = "A save failed. Recent messages may be lost."; n.className = "save-note warn"; }
     else n.textContent = "Loading your chats…";
@@ -473,17 +513,17 @@
   var settled = false;
   var timer = setTimeout(function () {
     if (settled) return;
-    settled = true; state.storage = "memory"; renderNote();
+    settled = true; loadLocal(); renderAll();
   }, 10000);
   var started = (window.claude && claude.use) ? loadStorage() : Promise.resolve(null);
   started.then(function (r) {
     if (settled) return;
     settled = true; clearTimeout(timer);
-    if (r) { applyLoaded(r); } else { state.storage = "memory"; }
+    if (r) { applyLoaded(r); } else { loadLocal(); }
     renderAll();
   }).catch(function () {
     if (settled) return;
     settled = true; clearTimeout(timer);
-    state.storage = "memory"; renderNote();
+    loadLocal(); renderAll();
   });
 })();
