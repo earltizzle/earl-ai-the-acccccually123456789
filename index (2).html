@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bot desk</title>
+<meta name="description" content="A private chat page with ten personal AI assistants. One is a calendar bot that remembers events you tell it, such as next Friday's plans. The other nine are general bots you can rename and give instructions. Each bot keeps its own conversation. Looks like a messaging app with a sidebar of chats.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">Bot desk</div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Your bots"></div>
+    <div class="save-note" id="saveNote">Loading…</div>
+  </aside>
+  <section class="main" aria-label="Chat">
+    <div class="head">
+      <h1 id="botTitle"></h1>
+      <button class="btn" id="editBtn" type="button">Edit</button>
+      <button class="btn" id="clearBtn" type="button">Clear chat</button>
+    </div>
+    <div id="editBox" hidden></div>
+    <div id="eventsBox" hidden></div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <textarea id="msgInput" rows="1" placeholder="Message" aria-label="Message"></textarea>
+      <button class="btn primary" id="sendBtn" type="submit">Send</button>
+      <button class="btn" id="stopBtn" type="button" hidden>Stop</button>
+    </form>
+  </section>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
